@@ -15,6 +15,7 @@
       <nav aria-label="Разделы сайта">
         <a href="#catalog" data-view="catalog">Каталог</a>
         <a href="#requests" data-view="requests">Заявки</a>
+        <a href="#notifications" data-view="notifications">Уведомления <span id="notification-badge" class="notification-badge" hidden></span></a>
         <a href="#profile" data-view="profile">Профиль</a>
       </nav>
       <button class="button compact outline" type="button" id="auth">Войти</button>
@@ -44,11 +45,28 @@
         </div>
         <div class="toolbar">
           <div class="filters" aria-label="Фильтр каталога">
-            <button type="button" id="all" aria-pressed="true">Все студенты</button>
-            <button type="button" id="matches" aria-pressed="false">Взаимные совпадения</button>
+            <button type="button" data-catalog-filter="all" aria-pressed="true">Все студенты</button>
+            <button type="button" data-catalog-filter="matches" aria-pressed="false">Взаимные совпадения</button>
+            <button type="button" data-catalog-filter="favorites" aria-pressed="false">Избранное</button>
           </div>
           <span id="count" role="status"></span>
         </div>
+        <details class="catalog-options">
+          <summary>Фильтры <span id="active-filters" class="filter-count" hidden></span></summary>
+          <form id="catalog-options-form" class="form catalog-options-form">
+            <label>Партнёр может научить<input name="teaches" type="search" maxlength="60" placeholder="Например, Figma"></label>
+            <label>Партнёр хочет изучить<input name="learns" type="search" maxlength="60" placeholder="Например, SQL"></label>
+            <label>Формат занятий
+              <select name="format">
+                <option value="">Любой</option>
+                <option value="online">Онлайн</option>
+                <option value="campus">В университете</option>
+                <option value="either">Оба формата</option>
+              </select>
+            </label>
+            <button class="button outline" type="reset" id="reset-catalog-options" disabled>Сбросить фильтры</button>
+          </form>
+        </details>
         <div class="cards" id="people"></div>
       </div>
     </section>
@@ -56,6 +74,15 @@
     <section id="requests" class="view inner-view" hidden>
       <div class="page-heading"><h1>Заявки</h1><p>Предложения обмена, которые ты отправляешь и получаешь.</p></div>
       <div id="request-list" class="request-list"></div>
+    </section>
+
+    <section id="notifications" class="view inner-view" hidden>
+      <div class="page-heading notifications-heading">
+        <div><h1>Уведомления</h1><p>Заявки, встречи и ответы партнёров.</p></div>
+        <button id="read-notifications" class="button outline" type="button" hidden>Прочитать все</button>
+      </div>
+      <p id="notification-message" class="form-message" role="status"></p>
+      <div id="notification-list" class="request-list"></div>
     </section>
 
     <section id="profile" class="view inner-view" hidden>
@@ -70,9 +97,25 @@
             <label>Хочу изучить<input name="learn" placeholder="Figma, UI/UX" maxlength="500"></label>
           </div>
           <p class="field-help">Укажи до 8 навыков в каждом поле через запятую.</p>
+          <label>Формат занятий
+            <select name="meetingFormat">
+              <option value="">Не указан</option>
+              <option value="online">Онлайн</option>
+              <option value="campus">В университете</option>
+              <option value="either">Онлайн и в университете</option>
+            </select>
+          </label>
           <div class="form-actions"><button class="button primary" type="submit">Сохранить профиль</button><button id="logout" class="button outline" type="button">Выйти</button></div>
           <p class="form-message" role="status"></p>
         </form>
+        <section class="profile-meetings" aria-labelledby="profile-meetings-title">
+          <h2 id="profile-meetings-title">Пробные занятия</h2>
+          <div id="profile-meetings" class="request-list"></div>
+          <section class="meeting-history" aria-labelledby="meeting-history-title" hidden>
+            <h3 id="meeting-history-title">История занятий</h3>
+            <div id="meeting-history" class="request-list"></div>
+          </section>
+        </section>
       </template>
     </section>
   </main>
@@ -102,6 +145,49 @@
       <button type="submit" class="button primary">Отправить заявку</button>
       <p class="form-message" role="status"></p>
     </form>
+  </dialog>
+
+  <dialog id="meeting-dialog" aria-labelledby="meeting-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="meeting-title">Предложить время</h2>
+    <form id="meeting-form" class="form">
+      <p id="meeting-partner"></p>
+      <p id="meeting-current" class="field-help" hidden></p>
+      <label id="meeting-topic-field">Тема занятия<input name="topic" minlength="2" maxlength="140" required placeholder="SQL ↔ Figma"></label>
+      <label>Дата и время<input name="startsAt" type="datetime-local" required></label>
+      <p class="field-help">Время указано в часовом поясе твоего устройства.</p>
+      <button type="submit" class="button primary">Отправить предложение</button>
+      <p class="form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="review-dialog" aria-labelledby="review-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="review-title">Оставить отзыв</h2>
+    <form id="review-form" class="form">
+      <p id="review-partner"></p>
+      <label>Оценка
+        <select name="rating" required>
+          <option value="">Выбери оценку</option>
+          <option value="5">5 — отлично</option>
+          <option value="4">4 — хорошо</option>
+          <option value="3">3 — нормально</option>
+          <option value="2">2 — могло быть лучше</option>
+          <option value="1">1 — плохо</option>
+        </select>
+      </label>
+      <label>Комментарий<textarea name="comment" rows="4" maxlength="400" placeholder="Что помогло тебе на занятии?"></textarea></label>
+      <p class="field-help">Оценка, имя из профиля и комментарий будут видны в каталоге.</p>
+      <button type="submit" class="button primary">Опубликовать отзыв</button>
+      <p class="form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="reviews-dialog" aria-labelledby="reviews-title">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="reviews-title">Отзывы</h2>
+    <p id="reviews-partner" class="review-dialog-summary"></p>
+    <div id="public-reviews"></div>
   </dialog>
 </body>
 </html>
