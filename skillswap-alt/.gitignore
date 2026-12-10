@@ -1,0 +1,4 @@
+node_modules/
+.skillswap-data/
+.skillswap-demo-data/
+.env

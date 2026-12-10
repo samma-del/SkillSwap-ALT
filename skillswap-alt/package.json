@@ -1,0 +1,17 @@
+{
+  "name": "skillswap-alt",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=22" },
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js",
+    "demo": "node server.js --demo"
+  },
+  "dependencies": {
+    "@electric-sql/pglite": "^0.3.15",
+    "express": "^5.1.0",
+    "pg": "^8.16.3"
+  }
+}

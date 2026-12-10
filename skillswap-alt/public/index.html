@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ru">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f6f5ef">
+  <title>SkillSwap ALT — обмен навыками</title>
+  <link rel="stylesheet" href="/style.css">
+  <script type="module" src="/app.js"></script>
+</head>
+<body>
+  <header class="top">
+    <div class="shell top-inner">
+      <a href="#catalog" class="brand"><span class="brand-icon" aria-hidden="true">⇄</span> SkillSwap <span class="alt">ALT</span></a>
+      <nav aria-label="Разделы сайта">
+        <a href="#catalog" data-view="catalog">Каталог</a>
+        <a href="#requests" data-view="requests">Заявки</a>
+        <a href="#profile" data-view="profile">Профиль</a>
+      </nav>
+      <button class="button compact outline" type="button" id="auth">Войти</button>
+    </div>
+  </header>
+
+  <main class="shell">
+    <p id="boot-status" role="status">Загрузка…</p>
+    <section id="catalog" class="view" hidden>
+      <div class="hero">
+        <div class="hero-copy">
+          <h1>Обмен навыками<br>для студентов</h1>
+          <p>Объясни SQL тому, кто поможет тебе освоить Figma. Найди студента, с которым вы можете научить друг друга.</p>
+          <a href="#profile" class="button bright">Указать свои навыки <span aria-hidden="true">↗</span></a>
+        </div>
+        <div class="exchange-art" aria-hidden="true">
+          <div class="art-card art-sql"><span class="art-icon">⌘</span><div><small>Ты объясняешь</small><strong>SQL</strong></div></div>
+          <span class="art-swap">⇄</span>
+          <div class="art-card art-figma"><span class="art-icon">✳</span><div><small>Тебе объясняют</small><strong>Figma</strong></div></div>
+        </div>
+      </div>
+
+      <div class="directory">
+        <div class="section-heading">
+          <div><h2>Найти партнёра</h2><p>Поиск по имени студента или навыку</p></div>
+          <label class="search"><span aria-hidden="true">⌕</span><input id="search" type="search" maxlength="80" placeholder="Например, Figma" aria-label="Поиск по имени или навыку"></label>
+        </div>
+        <div class="toolbar">
+          <div class="filters" aria-label="Фильтр каталога">
+            <button type="button" id="all" aria-pressed="true">Все студенты</button>
+            <button type="button" id="matches" aria-pressed="false">Взаимные совпадения</button>
+          </div>
+          <span id="count" role="status"></span>
+        </div>
+        <div class="cards" id="people"></div>
+      </div>
+    </section>
+
+    <section id="requests" class="view inner-view" hidden>
+      <div class="page-heading"><h1>Заявки</h1><p>Предложения обмена, которые ты отправляешь и получаешь.</p></div>
+      <div id="request-list" class="request-list"></div>
+    </section>
+
+    <section id="profile" class="view inner-view" hidden>
+      <div class="page-heading"><h1>Мой профиль</h1><p>Заполни оба списка, чтобы увидеть взаимные совпадения.</p></div>
+      <div id="profile-content"></div>
+      <template id="profile-template">
+        <form class="panel form" id="profile-form">
+          <label>Имя<input name="name" minlength="2" maxlength="70" required autocomplete="name"></label>
+          <label>О себе<textarea name="bio" rows="3" maxlength="300" placeholder="Расскажи, как вы можете заниматься"></textarea></label>
+          <div class="form-columns">
+            <label>Могу научить<input name="teach" placeholder="SQL, PostgreSQL" maxlength="500"></label>
+            <label>Хочу изучить<input name="learn" placeholder="Figma, UI/UX" maxlength="500"></label>
+          </div>
+          <p class="field-help">Укажи до 8 навыков в каждом поле через запятую.</p>
+          <div class="form-actions"><button class="button primary" type="submit">Сохранить профиль</button><button id="logout" class="button outline" type="button">Выйти</button></div>
+          <p class="form-message" role="status"></p>
+        </form>
+      </template>
+    </section>
+  </main>
+
+  <footer class="shell footer"><span>SkillSwap ALT</span><a href="#catalog">Каталог навыков ↑</a></footer>
+
+  <dialog id="auth-dialog">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2 id="auth-title">Вход</h2>
+    <form id="auth-form" class="form">
+      <label id="name-field" hidden>Имя<input name="name" minlength="2" maxlength="70" autocomplete="name"></label>
+      <label>Email<input name="email" type="email" maxlength="254" required autocomplete="email"></label>
+      <label>Пароль<input name="password" type="password" minlength="8" maxlength="128" required autocomplete="current-password"></label>
+      <button type="submit" id="auth-submit" class="button primary">Войти</button>
+      <button type="button" id="auth-switch" class="text-button">Создать аккаунт</button>
+      <button type="button" id="demo" class="button outline" hidden>Войти как Алия · демо</button>
+      <p class="form-message" role="status"></p>
+    </form>
+  </dialog>
+
+  <dialog id="exchange-dialog">
+    <button type="button" class="close" aria-label="Закрыть">×</button>
+    <h2>Предложить обмен</h2>
+    <form id="exchange-form" class="form">
+      <p id="recipient-label"></p>
+      <label>Сообщение<textarea name="message" rows="4" maxlength="500" placeholder="Предложи, чем вы можете помочь друг другу"></textarea></label>
+      <button type="submit" class="button primary">Отправить заявку</button>
+      <p class="form-message" role="status"></p>
+    </form>
+  </dialog>
+</body>
+</html>
